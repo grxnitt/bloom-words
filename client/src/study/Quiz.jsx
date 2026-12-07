@@ -41,7 +41,7 @@ export default function Quiz({ deck, pool, onAgain, study }) {
       <StudyTop done={i} total={questions.length} />
       <div className="eyebrow" style={{ marginBottom: 12 }}>{study ? 'Выбери ответ' : q.reverse ? 'Как это по-английски?' : 'Выбери перевод'}</div>
       <div className="q-card enter" key={i}>
-        {!q.reverse && !study && <div style={{ position: 'absolute', top: 14, right: 14 }}><SayButton text={q.card.term} /></div>}
+        <div style={{ position: 'absolute', top: 14, right: 14 }}><SayButton text={q.prompt} /></div>
         <div className="term">{q.prompt}</div>
         {!q.reverse && q.card.transcription && <div className="muted" style={{ marginTop: 10 }}>{q.card.transcription}</div>}
       </div>

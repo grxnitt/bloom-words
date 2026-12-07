@@ -100,7 +100,7 @@ export default function WordSheet({ open, onClose, setId, card }) {
           <div className="row" style={{ gap: 8 }}>
             <textarea id="w-term" ref={termRef} className="input big" value={term} autoFocus autoCapitalize="none" autoCorrect="off"
               spellCheck="false" placeholder={study ? "Например, что такое прямой умысел?" : "reliable"} onChange={(e) => setTerm(e.target.value)} />
-            {!study && <SayButton text={term} />}
+            <SayButton text={term} />
           </div>
         </div>
         <div className="field">
@@ -111,6 +111,7 @@ export default function WordSheet({ open, onClose, setId, card }) {
         <div className="field">
           <label htmlFor="w-tr" className="row" style={{ gap: 6 }}>
             {study ? 'Ответ или определение' : 'Перевод'} {loading && <Loader2 size={13} className="spin" />}
+            <SayButton text={translation} className="icon-btn bare" />
           </label>
           <textarea id="w-tr" className="input" value={translation} placeholder={study ? 'Определение или ответ' : loading ? 'ищу перевод…' : 'надёжный'}
             onChange={(e) => { touched.current.translation = true; setTranslation(e.target.value); }} />

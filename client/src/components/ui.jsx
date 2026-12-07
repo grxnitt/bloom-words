@@ -42,9 +42,11 @@ export function Notch({ children }) {
 export function SayButton({ text, className = 'icon-btn' }) {
   return (
     <button
+      type="button"
       className={className}
       aria-label="Произнести"
-      onClick={(e) => { e.stopPropagation(); speak(text); }}
+      disabled={!String(text ?? '').trim()}
+      onClick={(e) => { e.stopPropagation(); if (!speak(text)) toast('Озвучка недоступна в этом браузере'); }}
     >
       <Volume2 size={18} />
     </button>

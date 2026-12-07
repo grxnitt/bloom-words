@@ -53,6 +53,7 @@ export default function Write({ deck, onAgain, study }) {
       <StudyTop done={i} total={queue.length} />
       <div className="eyebrow" style={{ marginBottom: 12 }}>{study ? 'Вспомни ответ своими словами' : 'Напиши по-английски'}</div>
       <div className="q-card enter" key={i}>
+        <div style={{ position: 'absolute', top: 14, right: 14 }}><SayButton text={study ? card.term : card.translation} /></div>
         <div className="term" style={{ fontSize: study ? 'clamp(20px, 5vw, 28px)' : 'clamp(30px, 9vw, 46px)' }}>{study ? card.term : card.translation}</div>
         {!study && hint > 0 && !result && (
           <div className="muted" style={{ marginTop: 12, letterSpacing: '.18em', fontWeight: 600 }}>
@@ -77,7 +78,7 @@ export default function Write({ deck, onAgain, study }) {
                 {!study && result === 'wrong' && <>Правильно: <b>{card.term}</b></>}
                 {card.transcription && <span style={{ opacity: .7 }}> {card.transcription}</span>}
               </div>
-              {!study && <SayButton text={card.term} className="icon-btn bare" />}
+              <SayButton text={study ? card.translation : card.term} className="icon-btn bare" />
             </div>
           </div>
         )}

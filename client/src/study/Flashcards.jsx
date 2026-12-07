@@ -91,13 +91,13 @@ export default function Flashcards({ deck, review, onAgain, study }) {
             <div className="face">
               <span className="swipe-tag yes" style={{ opacity: dx > 0 ? tagOpacity : 0 }}>знаю</span>
               <span className="swipe-tag no" style={{ opacity: dx < 0 ? tagOpacity : 0 }}>ещё учу</span>
-              {!reverse && !subjectCard && <div className="say"><SayButton text={card.term} /></div>}
+              <div className="say"><SayButton text={front} /></div>
               <div className="term">{front}</div>
               {!reverse && card.transcription && <div className="sub">{card.transcription}</div>}
               <div className="hint">нажми, чтобы перевернуть</div>
             </div>
             <div className="face back">
-              {reverse && !subjectCard && <div className="say"><SayButton text={card.term} /></div>}
+              <div className="say"><SayButton text={backText} /></div>
               <div className="term" style={subjectCard || reverse ? null : { fontSize: 'clamp(30px, 8vw, 44px)' }}>{backText}</div>
               {reverse && card.transcription && <div className="sub">{card.transcription}</div>}
               <div className="sub" style={{ fontSize: 14 }}>{!subjectCard && (reverse ? card.translation : card.term)}</div>

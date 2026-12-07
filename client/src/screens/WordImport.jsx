@@ -4,7 +4,7 @@ import { useStore, list, put } from '../lib/store.js';
 import { parseWords, parseCollection, dedupe, WORDS_PROMPT } from '../lib/wordFormat.js';
 import { lookup } from '../lib/lookup.js';
 import { back, go, words as wordsN } from '../lib/util.js';
-import { toast } from '../components/ui.jsx';
+import { SayButton, toast } from '../components/ui.jsx';
 import SubjectField from '../components/SubjectField.jsx';
 import { subjectOf, normalizeSubject, NO_SUBJECT } from '../lib/subjects.js';
 
@@ -190,10 +190,14 @@ export default function WordImport({ setId: initialSet }) {
                 <div className="imp-fields">
                   <div className="row" style={{ gap: 8 }}>
                     <input className="imp-term" value={w.term} onChange={(e) => edit(w.key, { term: e.target.value })} aria-label="Вопрос или термин" />
+                    <SayButton text={w.term} className="icon-btn bare" />
                     {w.dup && <span className="tag">уже есть</span>}
                   </div>
-                  <input className="imp-tr" value={w.translation} placeholder={w.loading ? 'ищу перевод…' : 'перевод'}
-                    onChange={(e) => edit(w.key, { translation: e.target.value })} aria-label="Ответ" />
+                  <div className="row" style={{ gap: 8 }}>
+                    <input className="imp-tr" value={w.translation} placeholder={w.loading ? 'ищу перевод…' : 'перевод'}
+                      onChange={(e) => edit(w.key, { translation: e.target.value })} aria-label="Ответ" />
+                    <SayButton text={w.translation} className="icon-btn bare" />
+                  </div>
                   {type === 'language' && <input className="imp-ts" value={w.transcription} placeholder={w.loading ? '' : 'транскрипция'}
                     onChange={(e) => edit(w.key, { transcription: e.target.value })} aria-label="Транскрипция" />}
                 </div>
