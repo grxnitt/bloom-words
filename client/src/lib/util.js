@@ -59,18 +59,25 @@ export function bestStreak(reviews) {
   return best;
 }
 
-let voice;
 export function speak(text) {
-  if (!('speechSynthesis' in window) || !text) return;
+  text = String(text ?? '').trim();
+  if (!text || typeof window === 'undefined' || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return false;
   const synth = window.speechSynthesis;
-  voice ??= synth.getVoices().find((v) => v.lang === 'en-US' && /Samantha|Google US|Ava|Allison/i.test(v.name))
-    || synth.getVoices().find((v) => v.lang?.startsWith('en'));
+  const russian = (text.match(/[а-яё]/gi) || []).length;
+  const english = (text.match(/[a-z]/gi) || []).length;
+  const lang = russian > english ? 'ru-RU' : 'en-US';
+  // Voices can arrive after the first click. Read them again for every language.
+  const voices = synth.getVoices();
+  const voice = (lang === 'en-US' && voices.find((v) => v.lang === lang && /Samantha|Google US|Ava|Allison/i.test(v.name)))
+    || voices.find((v) => v.lang === lang)
+    || voices.find((v) => v.lang?.toLowerCase().startsWith(lang.slice(0, 2)));
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-US';
+  u.lang = lang;
   if (voice) u.voice = voice;
   u.rate = 0.92;
   synth.speak(u);
+  return true;
 }
 
 export const fmtDate = (ts) => new Date(ts).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
