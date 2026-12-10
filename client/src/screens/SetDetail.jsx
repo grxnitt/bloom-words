@@ -7,6 +7,7 @@ import { ProgressBar, Notch, toast } from '../components/ui.jsx';
 import { NewSetSheet } from './Sets.jsx';
 import WordSheet from './WordSheet.jsx';
 import { subjectOf, NO_SUBJECT } from '../lib/subjects.js';
+import { selectStudyBlock, studyPath, setBlockPath } from '../lib/studyBlocks.js';
 
 export const MODES = [
   { id: 'cards', title: 'Карточки', sub: 'листай и вспоминай', icon: GalleryHorizontalEnd },
@@ -15,7 +16,7 @@ export const MODES = [
   { id: 'match', title: 'Подбор', sub: 'пары на время', icon: Shapes },
 ];
 
-export default function SetDetail({ id }) {
+export default function SetDetail({ id, block, blockSize }) {
   const data = useStore((s) => s.data);
   const [rename, setRename] = useState(false);
   const [editing, setEditing] = useState(null); // null | 'new' | card
@@ -30,8 +31,11 @@ export default function SetDetail({ id }) {
     );
   }
 
-  const cards = cardsOf(id, data).sort((a, b) => b.createdAt - a.createdAt);
+  const cards = cardsOf(id, data);
   const p = setProgress(cards);
+  const selection = selectStudyBlock(cards, block, blockSize);
+  const selectedBlock = selection.all ? 'all' : selection.index;
+  const startStudy = (mode) => go(studyPath(id, mode, selectedBlock, selection.size));
 
   const del = () => {
     if (!confirm(`Удалить набор «${set.title}» и все карточки в нём?`)) return;
@@ -53,7 +57,7 @@ export default function SetDetail({ id }) {
       <section className="block enter">
         {p.total > 0 && (
           <Notch>
-            <button className="notch-btn" aria-label="Учить карточками" onClick={() => go(`/set/${id}/study/cards`)}><Play size={20} /></button>
+            <button className="notch-btn" aria-label="Учить карточками" onClick={() => startStudy('cards')}><Play size={20} /></button>
           </Notch>
         )}
         <div className="eyebrow">{subjectOf(set) || NO_SUBJECT} · {words(p.total)}</div>
@@ -79,14 +83,37 @@ export default function SetDetail({ id }) {
         <>
           <div className="section-head">
             <h2 className="display h-md">Учить</h2>
-            <span className="muted small">выбери режим</span>
+            <span className="muted small">{selection.label}</span>
           </div>
+          <section className="study-blocks" aria-label="Блоки карточек">
+            <div className="block-settings">
+              <div><b>Учи небольшими блоками</b><p className="small muted">Выбери блок, затем режим обучения</p></div>
+              <label className="block-size">Карточек в блоке
+                <select className="input" aria-label="Карточек в блоке" value={selection.size}
+                  onChange={(e) => go(setBlockPath(id, 0, Number(e.target.value)))}>
+                  {[...new Set([10, 25, 50, 100, selection.size])].sort((a, b) => a - b).map((size) => <option key={size} value={size}>{size}</option>)}
+                </select>
+              </label>
+            </div>
+            <div className="block-grid">
+              {selection.blocks.map((part, i) => {
+                const progress = setProgress(part);
+                return <button key={i} className={`block-choice ${!selection.all && selection.index === i ? 'on' : ''}`}
+                  aria-pressed={!selection.all && selection.index === i} onClick={() => go(setBlockPath(id, i, selection.size))}>
+                  <b>Блок {i + 1}</b><span>{i * selection.size + 1}–{i * selection.size + part.length} · {words(part.length)}</span>
+                  <span className="small">Выучено {progress.learned} из {part.length}</span>
+                </button>;
+              })}
+            </div>
+            <button className={`btn ghost sm ${selection.all ? 'selected-all' : ''}`} aria-pressed={selection.all}
+              onClick={() => go(setBlockPath(id, 'all', selection.size))}>Учить весь набор · {words(p.total)}</button>
+          </section>
           <div className="modes enter-2" style={{ marginTop: 0 }}>
             {MODES.map((m, i) => {
-              const tooFew = (m.id === 'match' || m.id === 'quiz') && p.total < 2;
+              const tooFew = (m.id === 'match' || m.id === 'quiz') && selection.cards.length < 2;
               return (
                 <button key={m.id} className={`mode ${i === 0 ? 'hl' : ''}`} disabled={tooFew} style={tooFew ? { opacity: .5 } : null}
-                  onClick={() => go(`/set/${id}/study/${m.id}`)}>
+                  onClick={() => startStudy(m.id)}>
                   <span className="ic"><m.icon size={20} /></span>
                   <div>
                     <b>{m.title}</b>
@@ -98,14 +125,14 @@ export default function SetDetail({ id }) {
           </div>
 
           <div className="section-head">
-            <h2 className="display h-md">Карточки <span className="muted small" style={{ fontFamily: 'var(--sans)' }}>{p.total}</span></h2>
+            <h2 className="display h-md">{selection.all ? 'Карточки' : `Карточки блока ${selection.index + 1}`} <span className="muted small" style={{ fontFamily: 'var(--sans)' }}>{selection.cards.length}</span></h2>
           </div>
           <div className="add-row" style={{ marginBottom: 12 }}>
             <button className="btn sm" onClick={() => setEditing('new')}><Plus size={16} /> Карточка</button>
             <button className="btn soft sm" onClick={() => go(`/import/${id}`)}><ListPlus size={16} /> Списком / файл</button>
           </div>
           <div className="word-list enter-3">
-            {cards.map((c) => (
+            {selection.cards.map((c) => (
               <button key={c.id} className="word" onClick={() => setEditing(c)}>
                 <span className={`dot ${status(c)}`} />
                 <span>

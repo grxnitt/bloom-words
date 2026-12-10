@@ -103,16 +103,16 @@ export default function App() {
   if (!ready) return null;
   if (auth === 'locked') return <Login />;
 
-  const [a, b, c, d] = route;
+  const [a, b, c, d, e, f, g] = route;
   let screen;
   // Full-screen study views have no tab bar.
   if (a === 'review') screen = <Study mode="review" />;
-  else if (a === 'set' && c === 'study') screen = <Study mode={d} setId={b} />;
+  else if (a === 'set' && c === 'study') screen = <Study key={`${b}:${d}:${f}:${g}`} mode={d} setId={b} block={e === 'block' ? f : undefined} blockSize={e === 'block' ? g : undefined} />;
   else if (a === 'test' && b) screen = <TestRun id={b} />;
   if (screen) return <div className="app study">{screen}<Toaster /></div>;
 
   const tab = a === 'tests' ? 'tests' : '';
-  if (a === 'set') screen = <SetDetail id={b} />;
+  if (a === 'set') screen = <SetDetail id={b} block={c === 'block' ? d : undefined} blockSize={c === 'block' ? e : undefined} />;
   else if (a === 'import') screen = <WordImport key={b || ''} setId={b} />;
   else if (a === 'tests' && b === 'new') screen = <TestImport />;
   else if (a === 'tests') screen = <Tests />;
